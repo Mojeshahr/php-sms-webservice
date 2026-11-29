@@ -11,7 +11,7 @@
  * در پروژه خودتان اجرا کنید.
  *
  *   PAYAM_RESAN_API_KEY=... php examples/v3/send-token-single-get.php
- * 
+ *
  * @package PayamResan_Examples
  */
 
@@ -44,10 +44,15 @@ if ($raw === false) {
 }
 curl_close($curl);
 
-$response = json_decode($raw, true);
+$response = json_decode($raw, true, 512, JSON_BIGINT_AS_STRING);
+if (json_last_error() !== JSON_ERROR_NONE) {
+    exit('پاسخ نامعتبر JSON: ' . json_last_error_msg() . "\n");
+}
+if (!is_array($response) || !isset($response['Success']) || !is_bool($response['Success'])) {
+    exit("ساختار پاسخ وب‌سرویس معتبر نیست.\n");
+}
 
-// سرویس همیشه HTTP 200 می‌دهد، حتی وقتی درخواست شکست خورده. موفقیت را
-// فقط از فیلد Success بخوانید.
+// پاسخ HTTP 200 هم می‌تواند ناموفق باشد. موفقیت را از فیلد Success بخوانید.
 if (empty($response['Success'])) {
     exit("ناموفق. کد {$response['ErrorCode']}: {$response['Error']}\n");
 }
