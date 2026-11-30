@@ -1,7 +1,11 @@
 # کلید API اینجاست. هرگز کامیت نشود.
 .env
 
+# Local production test receipts; no credentials are stored here.
+.local-tests/
+
 vendor/
 .DS_Store
 .idea/
 .vscode/
+tests/
