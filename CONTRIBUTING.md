@@ -4,7 +4,7 @@ Maintainer notes for this repository: the rules that keep the examples
 consistent with the other language repositories and with the documentation site.
 
 If you came here to integrate the service into your own project, read
-`AGENTS.md` instead. This file is about changing the examples, not using them.
+[AGENTS.md](AGENTS.md) instead. This file is about changing the examples, not using them.
 
 ## Two needs this repository must meet
 
@@ -110,18 +110,20 @@ does it. Calling `urlencode()` beforehand makes the recipient see `%D8%A7`.
 That bug was in the previous version of this repository and had been copied
 into six languages.
 
-**Success is read from the `Success` field, never from the HTTP status.** The
-service answers `200` even when the key is invalid.
+**Read the success flag as well as handling transport and HTTP errors.** V3
+uses `Success`; V4 uses `success`. HTTP `200` alone does not prove success.
+Every V4 operation documents HTTP `429` and `default` error responses, which
+may lack the usual JSON envelope. Validate JSON before reading the flag.
 
-**The service's own mistakes are not corrected.** The sender field in
-`GetInbox` is spelled `Form`. Fix it and the code stops matching the real
-response.
+**Use the field spelling for the selected version.** The V3 `GetInbox` sender
+field is `Form`; V4 uses `from`. Do not carry V3 casing into V4 examples.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `examples/v3/` | one self-contained file per service operation |
+| `examples/v4/` | 26 self-contained operation files, including the two GET variants |
 
 The `v3` in the path is deliberate. A new version means a new
 `examples/v<n>/`, with the existing folder left alone.
@@ -140,16 +142,50 @@ The `v3` in the path is deliberate. A new version means a new
 - PHPCS uses `phpcs.xml.dist`: PSR-12 with short arrays (`[]`). These are
   standalone PHP scripts; WordPress standards do not apply.
 - Keep the extraction markers exactly `// docs:start` and `// docs:end`.
-- Inside those markers, hardcode `$baseUrl = 'https://www.payam-resan.com/api/V3'`
-  in each example, then append `/<Method>`. Keep GET parameters in
-  `http_build_query()` and omit the trailing slash from `$baseUrl`.
+- Inside those markers, hardcode the production base URL in each example:
+  `https://www.payam-resan.com/api/V3` for V3 or
+  `https://www.payam-resan.com/uapi/v4` for V4, then append the exact operation
+  path from the spec, including lowercase phonebook/campaign paths. Keep GET
+  parameters in `http_build_query()` and omit the trailing slash from `$baseUrl`.
+
+## V4 contract and checks
+
+Use [the V4 spec at source commit `37e36b4`](https://github.com/Mojeshahr/sms-webservice-spec/tree/37e36b4/specs/v4)
+for this implementation. Preserve the V3 examples.
+
+- JSON fields use `apiKey`, `templateKey`, `p1`–`p10` or `p`; the two GET
+  variants use `ApiKey`, `TemplateKey`, `P1`–`P10` or `P`. The response fields
+  are `success`, `errorCode`, `error`, `moreInfo` and `result`.
+- Message, tracking, group and campaign ids stay strings, including status
+  request arrays. Never cast them to integers.
+- `Send` and `SendBulk` have the same documented POST request and response
+  schemas. Do not invent a single-recipient restriction or carry V3's GET
+  distinction into V4.
+- `SendOtp` and `SendVoiceOtp` accept 4–8 digit codes without a dedicated
+  template. API error `20` is the daily/nightly OTP quota, separate from HTTP
+  `429` request throttling. Template statuses are `1` pending, `2` approved,
+  `3` rejected and `4` permanently rejected.
+- Timestamps are Tehran local time (`UTC+03:30`) without `Z` or an offset:
+  `YYYY-MM-DDTHH:mm:ss` with optional fractional seconds for `date-time-local`;
+  inbox `time` uses `yyyy-MM-dd HH:mm:ss`.
+- Campaign pages start at `page: 1` and continue through `totalPages`;
+  recipients are available after `recipientsSeeded: true`. Campaign recipient
+  statuses use a separate code table from message delivery statuses.
+- For sandbox checks, copy the selected example and change only its `$baseUrl`
+  to `https://www.payam-resan.com/uapi/v4/sandbox`, without a trailing slash.
+  Keep the original production example unchanged. `SendMultiple` is not
+  supported in the sandbox; HTTP `404`/`405` is not a passing test. Other
+  unsuccessful HTTP responses or missing/invalid envelopes are failures.
+  Sandbox results do not prove production key validity or live delivery.
 
 ## Before every commit
 
 ```bash
 phpcs
-for f in examples/v3/*.php; do php -l "$f"; done
+for f in examples/v3/*.php examples/v4/*.php; do php -l "$f"; done
 ```
+
+Do not run the production sending examples as tests.
 
 Run PHPCS from the repository root so it discovers `phpcs.xml.dist`. Configure
 editor integrations to use that ruleset too; an explicit `WordPress` setting

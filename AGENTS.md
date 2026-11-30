@@ -1,14 +1,79 @@
 # Working with this repository
 
 You are looking at runnable PHP examples for the **Payam Resan** SMS web service
-(`www.payam-resan.com/api/V3`), an Iranian SMS provider. Someone is probably
-asking you to add SMS to their project.
+(`www.payam-resan.com/api/V3` and `www.payam-resan.com/uapi/v4`), an Iranian SMS
+provider. Someone is probably asking you to add SMS to their project.
 
 Copy the example that matches the method, adapt it, and keep the rules below.
 They are not style preferences — each one is a bug that this service produces if
 you ignore it.
 
-## Start here
+## V4 integration
+
+Use `examples/v4/` for V4 and preserve `examples/v3/`. This implementation
+follows [the V4 spec at source commit `37e36b4`](https://github.com/Mojeshahr/sms-webservice-spec/tree/37e36b4/specs/v4).
+The V3-specific rules below use different field names and some different codes;
+do not apply those values to V4. Shared transport rules still apply: read the key
+from the environment, use HTTPS with TLS verification, decode JSON to arrays,
+encode query values once and send Unicode JSON with the charset header.
+
+Start with `php examples/v4/get-account-info.php` after exporting
+`PAYAM_RESAN_API_KEY`; `GetAccountInfo` sends nothing. Each standalone V4
+example hardcodes `https://www.payam-resan.com/uapi/v4` without a trailing slash
+and appends the exact method path. Phonebook and campaign paths are lowercase.
+
+- POST JSON uses `apiKey`, `templateKey`, `destination`, `p1`–`p10` or `p`.
+  The two GET template variants use `ApiKey`, `TemplateKey`, `Destination`,
+  `P1`–`P10` or `P`; prefer POST to keep secrets out of URLs.
+- V4 `Send` and `SendBulk` share the same POST request and response schemas;
+  no other behavioral difference is documented. V3's GET distinction does not apply.
+- Validate JSON and the envelope before checking `success`. Other response
+  fields are `errorCode`, `error`, `moreInfo` and `result`. HTTP `200` alone
+  does not prove success; HTTP `429` and other HTTP errors may lack the envelope.
+- Keep message ids, `userTraceId`, group ids and campaign ids as strings,
+  including `ids` and `userTraceIds` arrays. Do not cast ids to integers.
+  Where supported, send a tracking id and check `StatusByUserTraceId` after
+  an uncertain outcome before resending. `SendTokenSingle` and
+  `SendTokenSingleConcatParam` have no tracking-id input; `SendTokenMulti`
+  accepts one per recipient.
+- `SendOtp` and `SendVoiceOtp` send 4–8 digit codes without a dedicated
+  template; voice also accepts landlines. `GetToken` lists templates, not login
+  tokens. Template `status`: `1` pending, `2` approved, `3` rejected,
+  `4` permanently rejected. Use `PAYAM_RESAN_TEMPLATE_KEY` for an approved key.
+- API error `20` (`OtpApiLimitReached`) is the account's daily/nightly OTP quota,
+  separate from HTTP `429` request throttling. Do not reuse the V3 retry table.
+- Inbox sender is `from`, not V3's `Form`. `GetInbox` marks returned messages
+  read; persist them from a background job rather than fetching on page loads.
+- Timestamps are Tehran local time (`UTC+03:30`) without `Z` or an offset.
+  Use `YYYY-MM-DDTHH:mm:ss` with optional fractional seconds for `date-time-local`;
+  inbox `time` uses `yyyy-MM-dd HH:mm:ss`. Campaign `sendTime: null` is immediate.
+- `campaign/draft` estimates cost without sending. Finalization failure keeps
+  the draft; `campaign/submit` failure deletes it. Use `PAYAM_RESAN_CAMPAIGN_ID`
+  for finalization/reports and `PAYAM_RESAN_GROUP_ID` for existing group changes.
+  Both ids remain strings. Campaign search and recipients start at `page: 1`
+  and continue through `totalPages`, with `items` and `totalCount`; the server
+  sets page size. Request recipients only after `recipientsSeeded: true`.
+  Campaign recipient statuses have a separate code table from delivery statuses.
+  Amounts are rials; `reducedCredit` is deducted credit minus refunded credit.
+- Phonebook contacts are matched by `mobile`; updating details does not rename
+  the number. To replace it, add the new contact successfully before removing
+  the old one. Group listing returns counts, not contact details; no contact-list
+  endpoint is documented.
+- Campaign `createdAt` is not its requested send time. A missing response
+  `scheduledAt` does not establish immediate sending; check the status.
+  Completed processing does not prove delivery to every recipient. Campaign
+  search covers API-created campaigns.
+
+For V4 sandbox checks, copy the selected example and change only its `$baseUrl`
+to `https://www.payam-resan.com/uapi/v4/sandbox`, without a trailing slash.
+Keep the original production example unchanged. `SendMultiple` is not supported
+in the sandbox; HTTP `404`/`405` is not a passing test. Other unsuccessful HTTP
+responses or missing/invalid envelopes are failures. Sandbox checks do not prove
+production key validity, permissions or delivery.
+Do not test by running production sends, and do not describe sandbox checks as
+production live tests.
+
+## V3: start here
 
 ```bash
 export PAYAM_RESAN_API_KEY='123456-XXXXXXXXXXXXXXX'
@@ -37,8 +102,9 @@ is why.
 
 ## Rule 1: `Success`, never the HTTP status
 
-Normal V3 operations return `200`; the two `SendTokenSingleConcatParam` operations also document `429` and `default` responses. A non-2xx response may not have the normal envelope. The examples never read `CURLINFO_RESPONSE_CODE`, on
-purpose.
+Normal V3 responses can return `200` even for a failed operation. HTTP `429`
+and other errors may not have the normal envelope. The examples never read
+`CURLINFO_RESPONSE_CODE`; validate JSON and the envelope before reading `Success`.
 
 ```php
 $response = json_decode($raw, true);
