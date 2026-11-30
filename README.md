@@ -9,9 +9,9 @@
 اتصال به وب‌سرویس <a href="https://payam-resan.com"><b>پنل پیامکی پیام رسان</b></a> با PHP<br>
 یک فایل قابل اجرا به‌ازای هر متد سرویس، بدون هیچ وابستگی
 
-[![API](https://img.shields.io/badge/API-V3-0a7cbd)](https://payam-resan.com)
+[![API](https://img.shields.io/badge/API-V3%20%26%20V4-0a7cbd)](https://payam-resan.com)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)](https://php.net)
-[![Dependencies](https://img.shields.io/badge/dependencies-none-2ea44f)](#شروع-سریع)
+[![Dependencies](https://img.shields.io/badge/dependencies-none-2ea44f)](#شروع-سریع-نسخه-۳)
 [![License](https://img.shields.io/badge/license-MIT-6e7781)](LICENSE)
 
 <b>فارسی</b> · <a href="README.en.md">English</a>
@@ -23,7 +23,7 @@
 
 ---
 
-## شروع سریع
+## شروع سریع نسخه ۳
 
 ```bash
 git clone https://github.com/Mojeshahr/php-sms-webservice.git
@@ -38,7 +38,7 @@ PAYAM_RESAN_API_KEY=123456-XXXXXXXXXXXXXXX
 PAYAM_RESAN_SENDER=30004040
 ```
 
-نشانی پایه در هر نمونه مستقیماً با مقدار `$baseUrl` برابر
+نشانی پایه در هر نمونه نسخه ۳ مستقیماً با مقدار `$baseUrl` برابر
 `https://www.payam-resan.com/api/V3` نوشته شده است. برای آزمون بدون ارسال
 پیامک و مصرف اعتبار، همین نشانی را در نمونه به
 `https://www.payam-resan.com/api/V3SandBox` تغییر دهید.
@@ -58,7 +58,9 @@ set +a
 php examples/v3/account-info.php
 ```
 
-اگر اعتبار و خطوط فعالتان را دید، همه چیز درست است:
+اگر اعتبار و خطوط فعالتان را دید، اتصال برقرار است. پیش از اجرای فرمان زیر،
+گیرندگان و متن نمونه را تغییر دهید؛ این فرمان با نشانی محیط عملیاتی پیام واقعی
+می‌فرستد و اعتبار مصرف می‌کند:
 
 ```bash
 php examples/v3/send.php
@@ -68,7 +70,7 @@ php examples/v3/send.php
 
 ---
 
-## کدام متد را انتخاب کنم
+## کدام متد نسخه ۳ را انتخاب کنم
 
 <div dir="rtl">
 
@@ -88,7 +90,7 @@ php examples/v3/send.php
 
 ---
 
-## متدها
+## متدهای نسخه ۳
 
 <div dir="rtl">
 
@@ -119,7 +121,120 @@ php examples/v3/send.php
 
 ---
 
-## استفاده در پروژه خودتان
+## نمونه‌های نسخه ۴
+
+این ۲۶ نمونه مستقل در [examples/v4/](examples/v4/) بر اساس
+[مشخصات نسخه ۴ در کامیت `37e36b4`](https://github.com/Mojeshahr/sms-webservice-spec/tree/37e36b4/specs/v4)
+نوشته شده‌اند. نمونه‌های نسخه ۳ نیز در کنار آن‌ها باقی می‌مانند. نشانی پایه در هر
+نمونه نسخه ۴ مستقیماً `https://www.payam-resan.com/uapi/v4` و بدون اسلش پایانی است.
+پس از واردکردن متغیرهای محیطی به روش بالا، پیش از ارسال، کلید و اتصال را با این
+عملیات فقط‌خواندنی بررسی کنید:
+
+```bash
+php examples/v4/get-account-info.php
+```
+
+برای متدهای قالب، متغیر `PAYAM_RESAN_TEMPLATE_KEY` را با کلید قالب تأییدشده از
+متد `GetToken` پر کنید. برای تغییر مخاطبان، مقدار `PAYAM_RESAN_GROUP_ID` شناسه
+گروه موجود دفترچه تلفن و برای نهایی‌سازی یا گزارش کمپین، مقدار
+متغیر `PAYAM_RESAN_CAMPAIGN_ID` شناسه کمپین است. این تنظیمات اختیاری در
+فایل [.env.example](.env.example) آمده‌اند. پیش از اجرای عملیاتی، گیرندگان و
+مقدارهای نمونه را متناسب با پروژه تغییر دهید؛ عملیات دفترچه تلفن اطلاعات حساب را
+تغییر می‌دهند و عملیات ارسال، نهایی‌سازی و ثبت کمپین می‌توانند پیام بفرستند و اعتبار مصرف کنند.
+
+<div dir="rtl">
+
+| نمونه | روش HTTP و مسیر | کار |
+|---|---|---|
+| [get-account-info.php](examples/v4/get-account-info.php) | `POST /GetAccountInfo` | اعتبار و خطوط مجاز |
+| [send.php](examples/v4/send.php) | `POST /Send` | یک متن به گیرندگان با شناسه پی‌گیری |
+| [send-bulk.php](examples/v4/send-bulk.php) | `POST /SendBulk` | یک متن به چند گیرنده |
+| [send-multiple.php](examples/v4/send-multiple.php) | `POST /SendMultiple` | متن متفاوت برای هر گیرنده |
+| [send-otp.php](examples/v4/send-otp.php) | `POST /SendOtp` | کد پیامکی ۴ تا ۸ رقمی بدون قالب اختصاصی |
+| [send-voice-otp.php](examples/v4/send-voice-otp.php) | `POST /SendVoiceOtp` | کد ۴ تا ۸ رقمی با تماس صوتی؛ شماره ثابت هم پذیرفته می‌شود |
+| [send-token-multi.php](examples/v4/send-token-multi.php) | `POST /SendTokenMulti` | یک قالب تأییدشده برای چند گیرنده |
+| [send-token-single.php](examples/v4/send-token-single.php) | `POST /SendTokenSingle` | قالب با پارامترهای جداگانه |
+| [send-token-single-get.php](examples/v4/send-token-single-get.php) | `GET /SendTokenSingle` | همان، با پارامترهای نشانی |
+| [send-token-single-concat-param.php](examples/v4/send-token-single-concat-param.php) | `POST /SendTokenSingleConcatParam` | قالب با پارامترهای جداشده با نقطه‌ویرگول |
+| [send-token-single-concat-param-get.php](examples/v4/send-token-single-concat-param-get.php) | `GET /SendTokenSingleConcatParam` | همان، با پارامترهای نشانی |
+| [get-token.php](examples/v4/get-token.php) | `POST /GetToken` | فهرست قالب‌ها و وضعیت تأیید؛ توکن ورود تولید نمی‌کند |
+| [status-by-id.php](examples/v4/status-by-id.php) | `POST /StatusById` | وضعیت تحویل با شناسه پیام‌ها |
+| [status-by-user-trace-id.php](examples/v4/status-by-user-trace-id.php) | `POST /StatusByUserTraceId` | وضعیت تحویل با شناسه‌های پی‌گیری شما |
+| [get-inbox.php](examples/v4/get-inbox.php) | `POST /GetInbox` | پیام‌های خوانده‌نشده؛ پیام‌های برگشتی خوانده‌شده می‌شوند |
+| [phonebook-groups.php](examples/v4/phonebook-groups.php) | `POST /phonebook/groups` | فهرست گروه‌های دفترچه تلفن |
+| [phonebook-group.php](examples/v4/phonebook-group.php) | `POST /phonebook/group` | ساخت گروه |
+| [phonebook-group-with-contacts.php](examples/v4/phonebook-group-with-contacts.php) | `POST /phonebook/group-with-contacts` | ساخت گروه همراه مخاطبان |
+| [phonebook-contacts.php](examples/v4/phonebook-contacts.php) | `POST /phonebook/contacts` | افزودن یا ویرایش مخاطبان گروه |
+| [phonebook-contacts-remove.php](examples/v4/phonebook-contacts-remove.php) | `POST /phonebook/contacts/remove` | حذف مخاطبان گروه |
+| [campaign-draft.php](examples/v4/campaign-draft.php) | `POST /campaign/draft` | پیش‌نویس و برآورد هزینه بدون ارسال |
+| [campaign-draft-finalize.php](examples/v4/campaign-draft-finalize.php) | `POST /campaign/draft/finalize` | نهایی‌سازی پیش‌نویس برای ارسال |
+| [campaign-submit.php](examples/v4/campaign-submit.php) | `POST /campaign/submit` | ساخت و نهایی‌سازی کمپین در یک درخواست |
+| [campaign-get.php](examples/v4/campaign-get.php) | `POST /campaign/get` | پیشرفت و هزینه کمپین |
+| [campaign-search.php](examples/v4/campaign-search.php) | `POST /campaign/search` | جست‌وجوی صفحه‌به‌صفحه کمپین‌ها |
+| [campaign-recipients.php](examples/v4/campaign-recipients.php) | `POST /campaign/recipients` | گیرندگان و وضعیت آن‌ها، صفحه‌به‌صفحه |
+
+</div>
+
+در نسخه ۴، هر دو متد `Send` و `SendBulk` از POST و اسکیمای درخواست
+`SendBulkRequest` و پاسخ یکسان استفاده می‌کنند. هر دو چند گیرنده با شناسه
+پی‌گیری جداگانه می‌پذیرند؛ مشخصات، جز مسیر متدها تفاوت رفتاری دیگری بیان نمی‌کند.
+تفاوت GET و POST این دو متد در نسخه ۳ را به نسخه ۴ تعمیم ندهید.
+
+مخاطبان دفترچه تلفن با `mobile` شناسایی می‌شوند. متد `phonebook/contacts`
+اطلاعات شماره موجود را ویرایش یا شماره تازه را اضافه می‌کند؛ برای تغییر خود شماره،
+مخاطب تازه را اضافه و شماره قدیمی را حذف کنید. پیش از حذف، موفقیت افزودن را
+بررسی کنید. متد `phonebook/groups` فقط اطلاعات گروه و تعداد مخاطبان را برمی‌گرداند،
+نه جزئیات مخاطبان؛ مشخصات، متدی برای دریافت فهرست مخاطبان ندارد.
+
+**نام و نوع فیلدهای نسخه ۴ مهم است.** بدنه JSON در POST از `apiKey`،
+`templateKey`، `destination`، فیلدهای `p1` تا `p10` یا `p` استفاده می‌کند؛ دو روش
+ارسال با GET از `ApiKey`، `TemplateKey`، `Destination`، فیلدهای `P1` تا `P10` یا
+`P` استفاده می‌کنند. برای نرفتن اطلاعات محرمانه در نشانی، POST را ترجیح بدهید.
+پاسخ JSON را به آرایه تبدیل و معتبر بودنش را پیش از خواندن `success`، `errorCode`،
+`error`، `moreInfo` و `result` بررسی کنید. دریافت HTTP `200` به‌تنهایی موفقیت
+نیست؛ پاسخ HTTP `429` و دیگر خطاهای HTTP ممکن است این پاکت را نداشته باشند.
+کد خطای API برابر `20` با نام `OtpApiLimitReached` یعنی سهمیه مجزای روزانه یا
+شبانه OTP حساب تمام شده است؛ این خطا با محدودیت نرخ درخواست HTTP `429` تفاوت دارد.
+
+شناسه پیام، پی‌گیری، گروه و کمپین را در تمام مسیر رشته نگه دارید؛ آرایه‌های
+`ids` و `userTraceIds` در درخواست وضعیت هم رشته می‌گیرند. هرجا ورودی
+`userTraceId` وجود دارد آن را بفرستید و پس از نتیجه نامعلوم، پیش از ارسال مجدد
+با `StatusByUserTraceId` استعلام کنید. دو متد قالب تکی ورودی شناسه پی‌گیری ندارند؛
+متد `SendTokenMulti` برای هر گیرنده آن را می‌پذیرد. مقدار `status` قالب:
+`1` در انتظار، `2` تأییدشده، `3` ردشده و `4` رد قطعی است. فیلد فرستنده پیام
+ورودی `from` است؛ نسخه ۳ از `Form` استفاده می‌کند. پیام‌های برگشتی را در کار
+پس‌زمینه ذخیره کنید، چون `GetInbox` آن‌ها را خوانده‌شده می‌کند.
+
+زمان‌های نسخه ۴ به وقت محلی تهران (`UTC+03:30`) و بدون `Z` یا offset هستند.
+برای فیلدهای `date-time-local` از `YYYY-MM-DDTHH:mm:ss` با بخش اعشاری اختیاری
+ثانیه استفاده کنید؛ قالب فیلد `time` پیام ورودی `yyyy-MM-dd HH:mm:ss` است.
+مقدار `sendTime: null` در کمپین یعنی ارسال فوری. شکست نهایی‌سازی، پیش‌نویس را
+نگه می‌دارد؛ شکست `campaign/submit` آن را حذف می‌کند. جست‌وجو و گیرندگان کمپین
+از `page: 1` تا `totalPages` با فیلدهای `items` و `totalCount` صفحه‌بندی می‌شوند؛
+اندازه صفحه را سرور تعیین می‌کند. دریافت گیرندگان را پس از `recipientsSeeded: true`
+انجام دهید. وضعیت گیرنده کمپین جدول کد جداگانه‌ای از وضعیت تحویل پیام دارد.
+مبلغ‌ها به ریال هستند؛ مقدار `reducedCredit` مبلغ کسرشده منهای مبلغ برگشتی است.
+زمان `createdAt` کمپین، زمان ساخت است، نه زمان درخواستی `sendTime`.
+خالی بودن `scheduledAt` پاسخ را به معنی ارسال فوری نگیرید؛ وضعیت کمپین را
+بررسی کنید. پایان پردازش به معنی تحویل به همه گیرندگان نیست؛ وضعیت هر گیرنده را
+ببینید. جست‌وجوی کمپین، کمپین‌های ساخته‌شده با API را فهرست می‌کند، نه لزوماً
+همه کمپین‌های ساخته‌شده در پنل حساب.
+
+### آزمون نسخه ۴ بدون ارسال عملیاتی
+
+از نمونه دلخواه نسخه ۴ یک کپی بگیرید و فقط مقدار `$baseUrl` آن را به
+`https://www.payam-resan.com/uapi/v4/sandbox` و بدون اسلش پایانی تغییر دهید.
+متغیرهای محیطی لازم برای همان نمونه را تنظیم و صادر کنید، سپس کپی را با PHP
+اجرا کنید. نمونه اصلی با نشانی محیط عملیاتی را تغییر ندهید.
+
+محیط sandbox پیام واقعی نمی‌فرستد و اعتباری کم نمی‌کند. متد `SendMultiple`
+در این محیط پشتیبانی نمی‌شود؛ دریافت HTTP `404` یا `405` موفقیت آزمون نیست.
+دیگر پاسخ‌های ناموفق HTTP یا پاکت پاسخ نامعتبر یا خالی، شکست آزمون محسوب
+می‌شوند. آزمون sandbox کلید، مجوز یا تحویل پیام در محیط عملیاتی را ثابت نمی‌کند.
+
+---
+
+## استفاده از نمونه‌های نسخه ۳ در پروژه خودتان
 
 این مخزن یک بسته composer نیست. سه راه دارید.
 
@@ -154,7 +269,11 @@ $response = $http->post('SendBulk', [
     ],
 ]);
 
-$body = json_decode((string) $response->getBody(), true);
+$body = json_decode((string) $response->getBody(), true, 512, JSON_BIGINT_AS_STRING | JSON_THROW_ON_ERROR);
+
+if (!is_array($body) || !isset($body['Success']) || !is_bool($body['Success'])) {
+    throw new UnexpectedValueException('پاسخ وب‌سرویس معتبر نیست');
+}
 
 if (! $body['Success']) {
     throw new RuntimeException("پیامک ارسال نشد: {$body['Error']} (کد {$body['ErrorCode']})");
@@ -168,12 +287,13 @@ if (! $body['Success']) {
 
 ---
 
-## چهار نکته که وقت‌تان را می‌خرد
+## چهار نکته نسخه ۳ که وقت‌تان را می‌خرد
 
 > [!IMPORTANT]
-> موفقیت را از فیلد `Success` بخوانید، نه از کد HTTP. سرویس همیشه `200`
-> برمی‌گرداند، حتی وقتی کلید نامعتبر است. علت شکست در `ErrorCode` و `Error`
-> می‌آید.
+> دریافت HTTP `200` به‌تنهایی موفقیت نیست؛ پاسخ معمول می‌تواند در `Success`
+> ناموفق باشد و علت را در `ErrorCode` و `Error` برگرداند. پاسخ HTTP `429` و
+> دیگر خطاها ممکن است پاکت معمول را نداشته باشند؛ پیش از خواندن فیلدها، JSON را
+> اعتبارسنجی کنید.
 
 > [!WARNING]
 > متن پیامک را خودتان url-encode نکنید. `http_build_query` این کار را یک بار
@@ -210,11 +330,12 @@ if (! $body['Success']) {
 | مسیر | چیست |
 |---|---|
 | `examples/v3/` | یک نمونه مستقل به‌ازای هر عملیات سرویس |
+| `examples/v4/` | ۲۶ نمونه مستقل عملیات نسخه ۴ |
 | `.env.example` | نمونه متغیرهای محیطی |
 
 </div>
 
-بخش `v3` در مسیر عمدی است تا نسخه‌های بعدی سرویس کنار همین بنشینند.
+پوشه‌های نسخه‌دار، نمونه‌های نسخه ۳ و ۴ را جدا نگه می‌دارند.
 
 ---
 
